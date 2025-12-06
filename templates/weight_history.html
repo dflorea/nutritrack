@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Weight History - NutriTrack{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('{{ url_for("api_weight_data") }}')
+        .then(response => response.json())
+        .then(data => {
+            const ctx = document.getElementById('weightChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.dates,
+                    datasets: [{
+                        label: 'Weight (' + data.unit + ')',
+                        data: data.weights,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        pointBackgroundColor: '#667eea'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top'
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Weight: ' + context.parsed.y.toFixed(1) + ' ' + data.unit;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toFixed(1) + ' ' + data.unit;
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    }
+                }
+            });
+        });
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="weight-history">
+    <h1>Weight History</h1>
+
+    <div class="chart-container">
+        <canvas id="weightChart"></canvas>
+    </div>
+
+    <div class="weight-table-container">
+        <h2>All Entries</h2>
+        {% if weight_entries %}
+            <table class="weight-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Weight</th>
+                        <th>Change</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in weight_entries|reverse %}
+                        {% set loop_index = loop.index %}
+                        {% set prev_entry = weight_entries[-(loop_index + 1)] if loop_index < weight_entries|length else None %}
+                        <tr>
+                            <td>{{ entry.date.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ "%.1f"|format(entry.weight) }} {{ entry.unit }}</td>
+                            <td>
+                                {% if prev_entry %}
+                                    {% set change = entry.weight - prev_entry.weight %}
+                                    {% if change > 0 %}
+                                        <span class="change-up">+{{ "%.1f"|format(change) }} {{ entry.unit }}</span>
+                                    {% elif change < 0 %}
+                                        <span class="change-down">{{ "%.1f"|format(change) }} {{ entry.unit }}</span>
+                                    {% else %}
+                                        <span class="change-none">No change</span>
+                                    {% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="empty-state">No weight entries yet. <a href="{{ url_for('add_weight') }}">Add your first entry</a></p>
+        {% endif %}
+    </div>
+
+    <div class="action-buttons">
+        <a href="{{ url_for('add_weight') }}" class="btn btn-primary">Add Weight Entry</a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - NutriTrack{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <div class="dashboard-header">
+        <h1>Your Daily Nutrition</h1>
+        <div class="date-selector">
+            <input type="date" id="date-picker" value="{{ selected_date.strftime('%Y-%m-%d') }}" onchange="changeDate(this.value)">
+            <button onclick="setToday()" class="btn btn-sm">Today</button>
+        </div>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-card">
+            <h3>Total Calories</h3>
+            <div class="stat-value">{{ "%.0f"|format(total_calories) }}</div>
+            <div class="stat-target">Target: {{ calorie_target }}</div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {{ min(100, (total_calories / calorie_target * 100) if calorie_target > 0 else 0) }}%"></div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Protein</h3>
+            <div class="stat-value">{{ "%.1f"|format(total_protein) }}g</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Carbs</h3>
+            <div class="stat-value">{{ "%.1f"|format(total_carbs) }}g</div>
+        </div>
+
+        <div class="stat-card">
+            <h3>Fat</h3>
+            <div class="stat-value">{{ "%.1f"|format(total_fat) }}g</div>
+        </div>
+
+        {% if weight_entry %}
+        <div class="stat-card">
+            <h3>Weight</h3>
+            <div class="stat-value">{{ "%.1f"|format(weight_entry.weight) }} {{ weight_entry.unit }}</div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% for meal_name in ['Breakfast', 'Lunch', 'Dinner', 'Snacks'] %}
+    <div class="meal-section">
+        <h2>{{ meal_name }}</h2>
+        <div class="meal-content">
+            {% if meals[meal_name] %}
+                <table class="food-table">
+                    <thead>
+                        <tr>
+                            <th>Food</th>
+                            <th>Serving</th>
+                            <th>Calories</th>
+                            <th>Protein</th>
+                            <th>Carbs</th>
+                            <th>Fat</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in meals[meal_name] %}
+                        <tr>
+                            <td>{{ entry.food_name }}</td>
+                            <td>{{ entry.serving_size }}</td>
+                            <td>{{ "%.0f"|format(entry.calories) }}</td>
+                            <td>{{ "%.1f"|format(entry.protein) }}g</td>
+                            <td>{{ "%.1f"|format(entry.carbs) }}g</td>
+                            <td>{{ "%.1f"|format(entry.fat) }}g</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('delete_food', food_id=entry.id) }}" style="display: inline;">
+                                    <button type="submit" class="btn-delete" onclick="return confirm('Delete this entry?')">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        <tr class="total-row">
+                            <td colspan="2"><strong>{{ meal_name }} Total</strong></td>
+                            <td><strong>{{ "%.0f"|format(meals[meal_name]|sum(attribute='calories')) }}</strong></td>
+                            <td><strong>{{ "%.1f"|format(meals[meal_name]|sum(attribute='protein')) }}g</strong></td>
+                            <td><strong>{{ "%.1f"|format(meals[meal_name]|sum(attribute='carbs')) }}g</strong></td>
+                            <td><strong>{{ "%.1f"|format(meals[meal_name]|sum(attribute='fat')) }}g</strong></td>
+                            <td></td>
+                        </tr>
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="empty-meal">No entries yet. <a href="{{ url_for('add_food') }}?meal={{ meal_name }}">Add food</a></p>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="action-buttons">
+        <a href="{{ url_for('add_food') }}" class="btn btn-primary">Add Food Entry</a>
+        <a href="{{ url_for('add_weight') }}" class="btn btn-secondary">Record Weight</a>
+    </div>
+</div>
+
+<script>
+function changeDate(date) {
+    window.location.href = "{{ url_for('dashboard') }}?date=" + date;
+}
+
+function setToday() {
+    const today = new Date().toISOString().split('T')[0];
+    window.location.href = "{{ url_for('dashboard') }}?date=" + today;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Add Food - NutriTrack{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>Add Food Entry</h1>
+
+    <form method="POST" action="">
+        {{ form.hidden_tag() }}
+
+        <div class="form-row">
+            <div class="form-group">
+                {{ form.food_name.label }}
+                {{ form.food_name(class="form-control", placeholder="e.g., Chicken Breast") }}
+                {% if form.food_name.errors %}
+                    <div class="error-message">{{ form.food_name.errors[0] }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.meal_type.label }}
+                {{ form.meal_type(class="form-control") }}
+                {% if form.meal_type.errors %}
+                    <div class="error-message">{{ form.meal_type.errors[0] }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                {{ form.calories.label }}
+                {{ form.calories(class="form-control", placeholder="e.g., 250") }}
+                {% if form.calories.errors %}
+                    <div class="error-message">{{ form.calories.errors[0] }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.serving_size.label }}
+                {{ form.serving_size(class="form-control", placeholder="e.g., 4 oz") }}
+                {% if form.serving_size.errors %}
+                    <div class="error-message">{{ form.serving_size.errors[0] }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                {{ form.protein.label }}
+                {{ form.protein(class="form-control", placeholder="e.g., 30") }}
+                {% if form.protein.errors %}
+                    <div class="error-message">{{ form.protein.errors[0] }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.carbs.label }}
+                {{ form.carbs(class="form-control", placeholder="e.g., 15") }}
+                {% if form.carbs.errors %}
+                    <div class="error-message">{{ form.carbs.errors[0] }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.fat.label }}
+                {{ form.fat(class="form-control", placeholder="e.g., 8") }}
+                {% if form.fat.errors %}
+                    <div class="error-message">{{ form.fat.errors[0] }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                {{ form.date.label }}
+                {{ form.date(class="form-control") }}
+                {% if form.date.errors %}
+                    <div class="error-message">{{ form.date.errors[0] }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Add Food Entry</button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+
+    <div class="help-text">
+        <p><strong>Tip:</strong> You can look up nutrition information for common foods online or use the nutrition label on packaged foods.</p>
+    </div>
+</div>
+{% endblock %}

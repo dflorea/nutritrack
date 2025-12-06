@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Add Weight - NutriTrack{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <h1>Record Your Weight</h1>
+
+    <form method="POST" action="">
+        {{ form.hidden_tag() }}
+
+        <div class="form-row">
+            <div class="form-group">
+                {{ form.weight.label }}
+                {{ form.weight(class="form-control", placeholder="e.g., 150") }}
+                {% if form.weight.errors %}
+                    <div class="error-message">{{ form.weight.errors[0] }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.unit.label }}
+                {{ form.unit(class="form-control") }}
+                {% if form.unit.errors %}
+                    <div class="error-message">{{ form.unit.errors[0] }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.date.label }}
+                {{ form.date(class="form-control") }}
+                {% if form.date.errors %}
+                    <div class="error-message">{{ form.date.errors[0] }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Weight</button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+
+    <div class="help-text">
+        <p><strong>Tip:</strong> For best results, weigh yourself at the same time each day, preferably in the morning.</p>
+    </div>
+</div>
+{% endblock %}
